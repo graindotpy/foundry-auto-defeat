@@ -1,3 +1,8 @@
+---
+category: Running combat
+audience: GM
+---
+
 # Auto Defeat
 
 When a monster or NPC drops to 0 hit points, Auto Defeat marks it as defeated in the combat tracker for you, so dead enemies stop taking turns.
