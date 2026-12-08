@@ -1,0 +1,12 @@
+{
+  "id": "auto-defeat",
+  "title": "Auto Defeat",
+  "description": "When a non-player creature drops to 0 HP, mark it defeated in combat (or remove it from the combat). Runs only on the GM's client.",
+  "version": "0.1.1",
+  "authors": [{ "name": "Adam" }],
+  "compatibility": { "minimum": "13", "verified": "13.351", "maximum": "13" },
+  "relationships": {
+    "systems": [{ "id": "dnd5e", "type": "system", "compatibility": { "minimum": "5.0.0", "verified": "5.3.3" } }]
+  },
+  "esmodules": ["scripts/auto-defeat.mjs"]
+}
