@@ -1,6 +1,6 @@
 {
   "id": "auto-defeat",
-  "title": "Auto Defeat",
+  "title": "[Grainserver] Auto Defeat",
   "description": "When a non-player creature drops to 0 HP, mark it defeated in combat (or remove it from the combat). Runs only on the GM's client.",
   "version": "0.1.1",
   "authors": [{ "name": "Adam" }],
@@ -8,5 +8,8 @@
   "relationships": {
     "systems": [{ "id": "dnd5e", "type": "system", "compatibility": { "minimum": "5.0.0", "verified": "5.3.3" } }]
   },
-  "esmodules": ["scripts/auto-defeat.mjs"]
+  "esmodules": ["scripts/auto-defeat.mjs"],
+  "url": "https://github.com/graindotpy/foundry-auto-defeat",
+  "manifest": "https://github.com/graindotpy/foundry-auto-defeat/releases/latest/download/module.json",
+  "download": "https://github.com/graindotpy/foundry-auto-defeat/releases/latest/download/auto-defeat.zip"
 }
