@@ -36,9 +36,15 @@ function combatantsOf(actor) {
   return out;
 }
 
+/**
+ * A timed effect or a condition. Foundry 14 only counts effects with a duration as temporary, so conditions are
+ * looked at separately. dnd5e counts the effects it conceals as not temporary.
+ */
+const isTemporary = (e) => e.isTemporary || (e.statuses.size > 0 && !e.isConcealed);
+
 /** Remove the creature's own temporary effects (statuses, timed effects) and end animations on its token. */
 async function clearTemporary(actor) {
-  const ids = actor.effects.filter((e) => e.isTemporary && !e.statuses.has(defeatedId())).map((e) => e.id);
+  const ids = actor.effects.filter((e) => isTemporary(e) && !e.statuses.has(defeatedId())).map((e) => e.id);
   if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
   if (game.modules.get("sequencer")?.active) {
     for (const token of actor.getActiveTokens(true)) {

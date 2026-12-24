@@ -351,8 +351,8 @@ try {
         await game.settings.set("dnd5e", "autoApplyDowned", "none");
         return out;
       }, { MOD, setting });
-      check(`Auto-Apply Downed "${setting}": two goblins and an important NPC defeated, one large skull each`,
-        r.down.every((s) => s.defeated && s.dead === 1 && s.overlay) && r.damaged === 3, { ms: r.ms, damaged: r.damaged, down: r.down.map((s) => [s.defeated, s.dead, s.overlay, s.effects.join("+")]) });
+      check(`Auto-Apply Downed "${setting}": two goblins and an important NPC defeated, one large skull each, conditions cleared`,
+        r.down.every((s) => s.defeated && s.dead === 1 && s.overlay && !s.effects.some((n) => /poison|unconscious/i.test(n))) && r.damaged === 3, { ms: r.ms, damaged: r.damaged, down: r.down.map((s) => [s.defeated, s.dead, s.overlay, s.effects.join("+")]) });
       check(`Auto-Apply Downed "${setting}": healing undoes all of it`, r.up.every((s) => !s.defeated && s.dead === 0 && !s.effects.some((n) => /unconscious/i.test(n))), r.up.map((s) => [s.defeated, s.dead, s.effects.join("+")]));
       check(`Auto-Apply Downed "${setting}": Remove from the combat still leaves the skull`, !r.removed.inCombat && r.removed.dead === 1 && r.removed.overlay, r.removed);
       check(`Auto-Apply Downed "${setting}": no error messages`, r.notices.length === 0, r.notices);

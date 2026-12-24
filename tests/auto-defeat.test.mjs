@@ -36,8 +36,10 @@ class Actor {
   get statuses() { return new Set(this.effects.flatMap((e) => [...e.statuses])); }
   get inCombat() { return combat.combatants.some((c) => c.actorId === this.id); }
   getActiveTokens() { return []; }
-  effect(id, { flags = {}, temporary = true } = {}) {
-    const e = { id: `dnd5e${id}`, statuses: new Set([id]), flags, isTemporary: temporary };
+  /** A condition, or with `statuses` empty some other effect. Foundry 14 no longer counts a condition without a duration as temporary. */
+  effect(id, { flags = {}, statuses = [id], timed = false } = {}) {
+    const v14 = "dnd5e.autoApplyDowned" in settings;
+    const e = { id: `dnd5e${id}`, statuses: new Set(statuses), flags, isTemporary: timed || (!v14 && statuses.length > 0) };
     e.getFlag = (scope, key) => e.flags[scope]?.[key];
     e.update = async (d) => { await wait(DELAY); (e.flags.core ??= {}).overlay = d["flags.core.overlay"]; log.push(`overlay ${id}`); };
     return e;
@@ -106,15 +108,30 @@ beforeEach(() => {
 
 test("dnd5e 5: at 0 HP the creature is defeated, gets the large skull and loses its conditions", async () => {
   const a = new Actor(), c = fight(a);
-  a.effects.push(a.effect("poisoned"), a.effect("aura", { temporary: false }));
+  a.effects.push(a.effect("poisoned"));
   a.setHP(0);
   await settled();
   assert.equal(c.defeated, true);
   assert.equal(dead(a).length, 1);
   assert.equal(dead(a)[0].getFlag("core", "overlay"), true);
-  assert.deepEqual([...a.statuses].sort(), ["aura", "dead"]);
+  assert.deepEqual([...a.statuses], ["dead"]);
   assert.deepEqual(errors, []);
 });
+
+for (const v14 of [false, true]) {
+  test(`Foundry ${v14 ? 14 : 13}: conditions and timed effects are cleared, permanent and hidden ones stay`, async () => {
+    if (v14) settings["dnd5e.autoApplyDowned"] = "none";
+    const a = new Actor();
+    fight(a);
+    // dnd5e never counts an effect it conceals from the GM as temporary.
+    const hidden = Object.assign(a.effect("cursed"), { isConcealed: true, isTemporary: false });
+    a.effects.push(a.effect("poisoned"), a.effect("concentrating"), a.effect("bless", { statuses: [], timed: true }), a.effect("aura", { statuses: [] }), hidden);
+    a.setHP(0);
+    await settled();
+    assert.deepEqual(a.effects.map((e) => e.id).sort(), ["dnd5eaura", "dnd5ecursed", "dnd5edead"]);
+    assert.deepEqual(errors, []);
+  });
+}
 
 test("healing undoes it", async () => {
   const a = new Actor(), c = fight(a);
