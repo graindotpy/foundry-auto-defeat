@@ -46,7 +46,7 @@ link(MODULE_DIR, join(INST, "Data/modules", MOD));
 const meta = JSON.parse(readFileSync(join(INST, "instance.json"), "utf8"));
 const URL_ = `http://127.0.0.1:${meta.port}`;
 
-// 2. Lock (same format as fk-live, so `fk-live down` and the idle timer respect it).
+// 2. Lock (same format as fk-live, so fk-live and its idle timer respect it).
 const lockFile = join(INST, "test.lock");
 const lockText = () => `auto defeat live test pid ${process.pid} ${new Date().toISOString()}\n`;
 try { writeFileSync(lockFile, lockText(), { flag: "wx" }); }
@@ -61,9 +61,9 @@ let cleaned = false;
 const cleanUp = () => {
   if (cleaned) return; cleaned = true;
   rmSync(lockFile, { force: true });
-  if (process.env.KEEP_UP) { console.log("KEEP_UP set: server left running (stop with fk-live down)"); return; }
+  if (process.env.KEEP_UP) { console.log(`KEEP_UP set: server left running (stop with fk-live stop ${NAME})`); return; }
+  // Only this instance: `fk-live down` would also stop other tests' servers that hold no lock at that moment.
   try { fk("stop", NAME); } catch (e) { console.error(e.message); }
-  try { fk("down"); } catch (e) { console.error(e.message); }
 };
 process.on("exit", cleanUp);
 process.on("SIGINT", () => process.exit(130));
