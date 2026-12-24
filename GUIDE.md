@@ -33,4 +33,5 @@ Under **Configure Settings → [Grainserver] Auto Defeat**, **When a non-player 
 ## Good to know
 
 - It only acts while a GM is logged in.
-- It needs the D&D 5e system.
+- It needs the D&D 5e system, and works on Foundry 13 and 14.
+- On Foundry 14, the D&D 5e system has a similar combat setting, **Auto-Apply Downed**. You can leave it off: Auto Defeat does the job by itself. If you turn it on, the two work together, and any creature that isn't a player's still ends up defeated with the large skull, important NPCs included. Turn it on if you'd like player characters marked Unconscious automatically too.
